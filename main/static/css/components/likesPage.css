@@ -21,3 +21,9 @@
     color: #db5c4c;
     border-color: #db5c4c;
 }
+
+.empty-favorites {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}

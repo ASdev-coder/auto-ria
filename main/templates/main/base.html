@@ -47,25 +47,6 @@
       }
     }
 
-    document.querySelectorAll(".navigation").forEach((item) => {
-      const track = item.querySelector(".slider");
-      const toRight = item.querySelector(".next");
-      const toLeft = item.querySelector(".prev");
-      let currentOffset = 0;
-      const cardWidth =
-        track.querySelector(".continue-search-item")?.clientWidth || 0;
-
-      toRight.addEventListener("click", () => {
-        currentOffset += cardWidth * 3 + 40 * 3;
-        track.style.transform = `translateX(${currentOffset}px)`;
-      });
-
-      toLeft.addEventListener("click", () => {
-        currentOffset -= cardWidth * 3 + 40 * 3;
-        track.style.transform = `translateX(${currentOffset}px)`;
-      });
-    });
-
     document.addEventListener("click", function (event) {
       let card = event.target.closest(".js-car-card");
       let isLink = event.target.closest("a");
@@ -76,46 +57,69 @@
       }
     });
 
+    const getLikedIds = () =>
+      Object.keys(localStorage)
+        .filter(
+          (k) => k.startsWith("car-") && localStorage.getItem(k) === "liked",
+        )
+        .map((k) => k.replace("car-", ""));
+
+    function updateFavoritesUI() {
+      const container = document.getElementById("favorites-container");
+      const titleElement = document.getElementById("favorites-title");
+      const clearBtn = document.getElementById("clear-all-favorites");
+      const count = getLikedIds().length;
+
+      if (titleElement) {
+        titleElement.innerText =
+          count > 0 ? `Обрані авто · ${count}` : "У вас немає обраних авто";
+      }
+
+      if (clearBtn) {
+        clearBtn.style.display = count > 0 ? "block" : "none";
+      }
+
+      if (count === 0 && container) {
+        container.style.display = "block";
+        container.innerHTML =
+          '<img class="empty-favorites" src="https://css.riastatic.com/images/og-placeholder.png" alt="Немає обраних авто">';
+      }
+    }
+
     function likeCar(event, carId) {
       event.preventDefault();
       event.stopPropagation();
 
+      const key = `car-${carId}`;
+      const isLiked = localStorage.getItem(key) === "liked";
       const likeIcon = document.getElementById(`like-car-${carId}`);
       const carCard = document.getElementById(`car-card-${carId}`);
 
-      if (localStorage.getItem(`car-${carId}`) === "liked") {
-        localStorage.removeItem(`car-${carId}`);
-        likeIcon.classList.replace("fa-solid", "fa-regular");
-        likeIcon.classList.remove("liked");
-        
+      if (isLiked) {
+        localStorage.removeItem(key);
+        if (likeIcon) {
+          likeIcon.classList.replace("fa-solid", "fa-regular");
+          likeIcon.classList.remove("liked");
+        }
         showToast("Ви видалили автомобіль з обраних");
 
-        if (window.location.pathname.includes("likes")) {
-          if (carCard) {
-            carCard.style.opacity = "0";
-            setTimeout(() => {
-              carCard.remove();
-
-              const title = document.getElementById("favorites-title");
-              const count = document.querySelectorAll(
-                ".advertisement-car-item",
-              ).length;
-              if (count > 0) {
-                title.innerText = `Обрані авто · ${count}`;
-              } else {
-                title.innerText = "У вас немає обраних авто";
-                const clearBtn = document.getElementById("clear-all-favorites");
-                if (clearBtn) clearBtn.style.display = "none";
-              }
-            }, 300);
-          }
+        if (window.location.pathname.includes("likes") && carCard) {
+          carCard.style.opacity = "0";
+          setTimeout(() => {
+            carCard.remove();
+            updateFavoritesUI();
+          }, 300);
+        } else {
+          updateFavoritesUI();
         }
       } else {
-        localStorage.setItem(`car-${carId}`, "liked");
-        likeIcon.classList.replace("fa-regular", "fa-solid");
-        likeIcon.classList.add("liked");
-
+        localStorage.setItem(key, "liked");
+        if (likeIcon) {
+          likeIcon.classList.replace("fa-regular", "fa-solid");
+          likeIcon.classList.add("liked");
+        }
         showToast("Ви додали автомобіль до обраних");
+        updateFavoritesUI();
       }
     }
 
@@ -206,6 +210,31 @@
         },
       });
     }
+
+    const swiper = new Swiper(".swiper", {
+      direction: "horizontal",
+      loop: true,
+
+      navigation: {
+        nextEl: ".next",
+        prevEl: ".prev",
+      },
+
+      breakpoints: {
+        320: {
+          slidesPerView: 1,
+          spaceBetween: 10,
+        },
+        768: {
+          slidesPerView: 2,
+          spaceBetween: 15,
+        },
+        1024: {
+          slidesPerView: 3,
+          spaceBetween: 20,
+        },
+      },
+    });
 
     function showConfirm(title, text, onConfirm, confirmButtonText = "Так") {
       Swal.fire({

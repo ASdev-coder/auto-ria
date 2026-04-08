@@ -41,43 +41,27 @@
   document.addEventListener("DOMContentLoaded", async () => {
     if (sessionStorage.getItem("showClearToast") === "true") {
       showToast("Ви видалили всі автомобілі з обраних");
-
       sessionStorage.removeItem("showClearToast");
     }
 
+    const likedIds = getLikedIds();
+    updateFavoritesUI();
+
     const container = document.getElementById("favorites-container");
-    const titleElement = document.getElementById("favorites-title");
-    const clearBtn = document.getElementById("clear-all-favorites");
 
-    const likedIds = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key.startsWith("car-") && localStorage.getItem(key) === "liked") {
-        likedIds.push(key.replace("car-", ""));
-      }
-    }
-
-    if (likedIds.length > 0) {
-      titleElement.innerText = `Обрані авто · ${likedIds.length}`;
-      clearBtn.style.display = "block";
-    } else {
-      titleElement.innerText = "У вас немає обраних авто";
-      clearBtn.style.display = "none";
+    if (likedIds.length > 0 && container) {
+      container.style.display = "grid";
       container.innerHTML = "";
-      return;
-    }
 
-    const params = new URLSearchParams();
-    likedIds.forEach((id) => params.append("ids[]", id));
-
-    try {
-      const response = await fetch(`/api/get-liked-cars/?${params.toString()}`);
-      const data = await response.json();
-      container.innerHTML = data.html;
-
-      initLikes();
-    } catch (e) {
-      container.innerHTML = "<h3>Помилка завантаження</h3>";
+      try {
+        const params = new URLSearchParams(likedIds.map((id) => ["ids[]", id]));
+        const response = await fetch(`/api/get-liked-cars/?${params}`);
+        const data = await response.json();
+        container.innerHTML = data.html;
+        if (typeof initLikes === "function") initLikes();
+      } catch (e) {
+        container.innerHTML = "<h3>Помилка завантаження</h3>";
+      }
     }
   });
 
