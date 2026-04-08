@@ -1,0 +1,57 @@
+{% extends 'main/base.html' %} {% block content %}
+
+<section>{% include 'main/includes/filters.html' %}</section>
+
+<section>{% include 'main/includes/continueResearch.html' %}</section>
+
+<section>{% include 'main/includes/promoSlider.html' %}</section>
+
+<section>
+  <div class="container">
+    <div class="advertisement-header">
+      <h2>AUTO.RIA рекомендує</h2>
+      <div>
+        <p>На основі AI</p>
+      </div>
+    </div>
+
+    <div class="advertisement-car-list">
+      {% for car in cars %} 
+        {% include 'main/includes/carItem.html'%} 
+      {%endfor %} 
+      {% include 'main/includes/showMoreButton.html'%}
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="automarks-header">
+      <h2>Марки автомобілів</h2>
+    </div>
+
+    <div class="automarks-list">
+      {% for mark in marks %}
+        {% include 'main/includes/automarkItem.html'%} 
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="news-header">
+      <h2>Новини про авто</h2>
+    </div>
+
+    {% include 'main/includes/autoNews.html'%} 
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    {% include 'main/includes/shapes.html'%} 
+  </div>
+</section>
+
+{% endblock %}

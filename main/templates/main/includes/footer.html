@@ -1,0 +1,39 @@
+<section class="hero-bg" style="background-color: #1f2024">
+  <div class="container">
+    <div class="footer-service">
+      <img
+        src="https://cdn.riastatic.com/docs/pictures/common/1/160/16011/16011.png"
+        alt=""
+      />
+      <div class="footer-service-item">
+        <a href="" class="footer-service-text">
+          <h3>Служба турботи про користувачів 24/7</h3>
+          <p>Допомога по сайту</p>
+        </a>
+        <div class="footer-service-links">
+          {% for link in service_links %}
+          <a
+            href="{{ link.url }}"
+            class="service-link-item"
+            target="_blank"
+            style="text-decoration: none"
+          >
+            <img
+              src="{{ link.icon }}"
+              alt="{{ link.name }}"
+              style="width: 30px; height: 30px; object-fit: contain"
+            />
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="footer-links">
+      <h3 class="footer-link-item">
+        <a href="{% url 'about' %}">Про нас</a>
+      </h3>
+    </div>
+    <div class="footer-nav"></div>
+    <div class="footer-bottom"></div>
+  </div>
+</section>

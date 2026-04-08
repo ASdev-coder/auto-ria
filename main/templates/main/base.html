@@ -1,0 +1,246 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>AUTO.RIA</title>
+    <link rel="stylesheet" href="{% static 'css/components/header.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/components/footer.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/components/home.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/components/filters.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/components/likesPage.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/components/car.css' %}" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="{% static 'css/components/showMoreButton.css' %}"
+    />
+    <link rel="stylesheet" href="{% static 'css/components/about.css' %}" />
+    <script
+      src="https://kit.fontawesome.com/bb08e22168.js"
+      crossorigin="anonymous"
+    ></script>
+  </head>
+  <body>
+    {% include 'main/includes/header.html' %}
+
+    <main>{% block content %} {% endblock%}</main>
+
+    {% include 'main/includes/footer.html' %}
+  </body>
+
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script>
+    function toggleText() {
+      const textBlock = document.getElementById("extra-text");
+      if (
+        textBlock.style.display === "none" ||
+        textBlock.style.display === ""
+      ) {
+        textBlock.style.display = "flex";
+      } else {
+        textBlock.style.display = "none";
+      }
+    }
+
+    document.querySelectorAll(".navigation").forEach((item) => {
+      const track = item.querySelector(".slider");
+      const toRight = item.querySelector(".next");
+      const toLeft = item.querySelector(".prev");
+      let currentOffset = 0;
+      const cardWidth =
+        track.querySelector(".continue-search-item")?.clientWidth || 0;
+
+      toRight.addEventListener("click", () => {
+        currentOffset += cardWidth * 3 + 40 * 3;
+        track.style.transform = `translateX(${currentOffset}px)`;
+      });
+
+      toLeft.addEventListener("click", () => {
+        currentOffset -= cardWidth * 3 + 40 * 3;
+        track.style.transform = `translateX(${currentOffset}px)`;
+      });
+    });
+
+    document.addEventListener("click", function (event) {
+      let card = event.target.closest(".js-car-card");
+      let isLink = event.target.closest("a");
+      let isButton = event.target.closest("button");
+
+      if (card && !isLink && !isButton) {
+        window.location.href = card.getAttribute("data-url");
+      }
+    });
+
+    function likeCar(event, carId) {
+      event.preventDefault();
+      event.stopPropagation();
+
+      const likeIcon = document.getElementById(`like-car-${carId}`);
+      const carCard = document.getElementById(`car-card-${carId}`);
+
+      if (localStorage.getItem(`car-${carId}`) === "liked") {
+        localStorage.removeItem(`car-${carId}`);
+        likeIcon.classList.replace("fa-solid", "fa-regular");
+        likeIcon.classList.remove("liked");
+        
+        showToast("Ви видалили автомобіль з обраних");
+
+        if (window.location.pathname.includes("likes")) {
+          if (carCard) {
+            carCard.style.opacity = "0";
+            setTimeout(() => {
+              carCard.remove();
+
+              const title = document.getElementById("favorites-title");
+              const count = document.querySelectorAll(
+                ".advertisement-car-item",
+              ).length;
+              if (count > 0) {
+                title.innerText = `Обрані авто · ${count}`;
+              } else {
+                title.innerText = "У вас немає обраних авто";
+                const clearBtn = document.getElementById("clear-all-favorites");
+                if (clearBtn) clearBtn.style.display = "none";
+              }
+            }, 300);
+          }
+        }
+      } else {
+        localStorage.setItem(`car-${carId}`, "liked");
+        likeIcon.classList.replace("fa-regular", "fa-solid");
+        likeIcon.classList.add("liked");
+
+        showToast("Ви додали автомобіль до обраних");
+      }
+    }
+
+    function hideCar(event, carId) {
+      event.preventDefault();
+      event.stopPropagation();
+
+      const carCard = document.getElementById(`car-card-${carId}`);
+
+      if (carCard) {
+        const placeholder = document.createElement("div");
+        placeholder.className = "car-hidden-placeholder";
+        placeholder.id = `placeholder-${carId}`;
+
+        placeholder.innerHTML = `
+            <div class="hidden-content">
+                <i class="fa-solid fa-circle-check"></i>
+                <div class="hidden-content-info">
+                  <p>Приховано</p>
+                  <p>Дякуємо, наступного разу ми підберемо для Вас щось більш актуальне</p>
+                  <button onclick="restoreCar(event, ${carId})">Скасувати</button>
+                </div>
+            </div>
+        `;
+
+        carCard.style.display = "none";
+        carCard.parentNode.insertBefore(placeholder, carCard.nextSibling);
+      }
+    }
+
+    function restoreCar(event, carId) {
+      event.preventDefault();
+      event.stopPropagation();
+
+      const carCard = document.getElementById(`car-card-${carId}`);
+      const placeholder = document.getElementById(`placeholder-${carId}`);
+
+      if (carCard && placeholder) {
+        placeholder.remove();
+        carCard.style.display = "flex";
+      }
+    }
+
+    function syncLikes() {
+      const allLikeIcons = document.querySelectorAll(".like-button i");
+
+      allLikeIcons.forEach((icon) => {
+        const carId = icon.id.replace("like-car-", "");
+
+        if (localStorage.getItem(`car-${carId}`) === "liked") {
+          icon.classList.replace("fa-regular", "fa-solid");
+          icon.classList.add("liked");
+        } else {
+          icon.classList.replace("fa-solid", "fa-regular");
+          icon.classList.remove("liked");
+        }
+      });
+    }
+
+    window.addEventListener("pageshow", syncLikes);
+
+    if (
+      document.querySelector(".thumbSwiper") &&
+      document.querySelector(".mainSwiper")
+    ) {
+      const swiperThumbs = new Swiper(".thumbSwiper", {
+        spaceBetween: 10,
+        slidesPerView: 5,
+        freeMode: true,
+        watchSlidesProgress: true,
+        breakpoints: {
+          320: { slidesPerView: 4 },
+          768: { slidesPerView: 5 },
+        },
+      });
+
+      const swiperMain = new Swiper(".mainSwiper", {
+        spaceBetween: 10,
+        navigation: {
+          nextEl: ".swiper-button-next",
+          prevEl: ".swiper-button-prev",
+        },
+        thumbs: {
+          swiper: swiperThumbs,
+        },
+        keyboard: {
+          enabled: true,
+        },
+      });
+    }
+
+    function showConfirm(title, text, onConfirm, confirmButtonText = "Так") {
+      Swal.fire({
+        title: title,
+        text: text,
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#d33",
+        cancelButtonColor: "#888",
+        confirmButtonText: confirmButtonText,
+        cancelButtonText: "Скасувати",
+      }).then((result) => {
+        if (result.isConfirmed) {
+          onConfirm();
+        }
+      });
+    }
+
+    const Toast = Swal.mixin({
+      toast: true,
+      position: "bottom",
+      showConfirmButton: false,
+      timer: 3000,
+      timerProgressBar: true,
+      didOpen: (toast) => {
+        toast.addEventListener("mouseenter", Swal.stopTimer);
+        toast.addEventListener("mouseleave", Swal.resumeTimer);
+      },
+    });
+
+    function showToast(message, icon = "success") {
+      Toast.fire({
+        icon: icon,
+        title: message,
+      });
+    }
+  </script>
+</html>

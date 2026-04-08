@@ -1,0 +1,64 @@
+<div
+  class="advertisement-car-item js-car-card"
+  id="car-card-{{car.id}}"
+  data-url="{% url 'car' car.id %}"
+>
+  <div class="advertisement-car-item-img-section">
+    <img src="{{car.main_photo_url}}" alt="" />
+
+    <button class="hide-button" onclick="hideCar(event, {{car.id}})">
+      <i class="fa-solid fa-xmark" style="color: white"></i>
+    </button>
+    <button class="like-button" onclick="likeCar(event, {{car.id}})">
+      <i class="fa-regular fa-heart" id="like-car-{{car.id}}"></i>
+    </button>
+    
+    <div class="car-status">
+      {% if car.vin_checked %}
+      <i class="fa-solid fa-car-on" style="color: white"></i>
+      Перевірений VIN {% else %} В наявності {% endif %}
+    </div>
+  </div>
+  
+  <div class="advertisement-car-item-info">
+    <div class="car-title">
+      <h3>
+        <a style="color: inherit; text-decoration: none;" href="{% url 'car' car.id %}">{{car.model.brand.name}} {{car.model.name}} {{car.year}}</a>
+      </h3>
+    </div>
+    
+    <div class="car-price">
+      <h3>{{car.price_usd}} $</h3>
+      <p>• {{car.price_uah}} грн</p>
+    </div>
+    
+    <div class="car-basic-info">
+      <div class="car-basic-info-left">
+        <div class="info-item">
+          <i class="fa-solid fa-gauge-high"></i>
+          <p>{{ car.mileage }} тис. км</p>
+        </div>
+        <div class="info-item">
+          <i class="fa-solid fa-battery-three-quarters" style="color: #07b75f"></i>
+          <p>{{car.engine}}</p>
+        </div>
+      </div>
+      <div class="car-basic-info-right">
+        <div class="info-item">
+          <i class="fa-solid fa-route"></i>
+          <p>
+            {% if car.power_reserve > 0 %} {{ car.power_reserve}} тис. км
+            {%else%} Не вказано {% endif %}
+          </p>
+        </div>
+        <div class="info-item">
+          <i class="fa-solid fa-location-dot"> </i>
+          <p>{{car.location}}</p>
+        </div>
+      </div>
+    </div>
+    <div class="publish-time">
+      <p>{{car.posted_time}}</p>
+    </div>
+  </div>
+</div>

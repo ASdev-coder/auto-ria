@@ -1,0 +1,269 @@
+.layout-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 30px;
+  align-items: start;
+  margin-bottom: 20px;
+}
+
+.right-column {
+  position: sticky;
+  top: 20px;
+}
+
+.left-column {
+  min-width: 0;
+}
+
+.mini-info-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.mini-info-title div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gallery-container {
+  max-width: 100%;
+  background: #fff;
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.mainSwiper {
+  height: 450px;
+  width: 100%;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  object-fit: cover;
+}
+
+.mainSwiper .swiper-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mainSwiper {
+  --swiper-navigation-color: #fff;
+  --swiper-navigation-size: 30px;
+}
+
+.thumbSwiper {
+  height: 80px;
+  box-sizing: border-box;
+}
+
+.thumbSwiper .swiper-slide {
+  width: 20%;
+  height: 100%;
+  opacity: 0.5;
+  cursor: pointer;
+  border-radius: 4px;
+  border: 2px solid transparent;
+  transition: all 0.3s;
+}
+
+.thumbSwiper .swiper-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.thumbSwiper .swiper-slide-thumb-active {
+  opacity: 1;
+  border-color: #db2c2a;
+}
+
+.like-button-mini {
+  position: static;
+}
+
+.like-button:hover {
+  background-color: #f0f2f5;
+}
+
+.mini-info-price {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.mini-info-price h3 {
+  color: #07b75f;
+  font-size: 27.5px;
+}
+
+.advertisement-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  margin-bottom: 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  border-radius: 20px;
+}
+
+.basic-info {
+  font-family: Arial, sans-serif;
+  color: #333;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  margin-top: 20px;
+}
+
+.basic-info-heading {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 25px 0 15px 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e0e3e4;
+}
+
+.basic-info-heading:first-child {
+  margin-top: 0;
+}
+
+.basic-info-vin-plate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.vin-checked-badge {
+  background-color: #e5f6ed;
+  color: #07b75f;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-weight: bold;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.license-plate {
+  border: 2px solid #333;
+  border-radius: 4px;
+  padding: 4px 10px 4px 20px;
+  font-weight: bold;
+  font-size: 16px;
+  letter-spacing: 1px;
+  position: relative;
+  background: #fff;
+  display: inline-block;
+}
+
+.license-plate::before {
+  content: "UA";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background-color: #0056b3;
+  color: #fff;
+  font-size: 9px;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  width: 14px;
+  padding-bottom: 2px;
+}
+
+.vin-code {
+  font-family: monospace;
+  font-size: 16px;
+  color: #666;
+  background: #f4f5f6;
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+
+.basic-info-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 15px;
+}
+
+.basic-info-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+}
+
+.basic-info-list i {
+  color: #9b9b9b;
+  margin-top: 3px;
+  width: 16px;
+  text-align: center;
+}
+
+.basic-info-list .label {
+  color: #7a7a7a;
+  width: 120px;
+  flex-shrink: 0;
+}
+
+.basic-info-list .value {
+  font-weight: 500;
+  color: #333;
+}
+
+/* Стан автомобіля */
+.basic-info-condition {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+  font-size: 14px;
+}
+
+.basic-info-condition p {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.text-green {
+  color: #07b75f;
+}
+.text-red {
+  color: #d63031;
+}
+
+/* Опис */
+.basic-info-description {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #444;
+}
+
+/* Комплектація (Опції) */
+.basic-info-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.option-tag {
+  background: #f4f5f6;
+  color: #333;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  border: 1px solid #e0e3e4;
+}

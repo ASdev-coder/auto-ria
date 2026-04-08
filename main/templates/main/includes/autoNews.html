@@ -1,0 +1,28 @@
+<div class="news-list">
+  {% for news in news %}
+  <a href="{{news.url}}" target="_blank" class="news-item">{{news.title}}</a>
+  {% endfor %}
+</div>
+
+<div class="news-content">
+  <div class="col-4">
+    <a href=""
+      ><img class="news-content-img" src="{{article.0.image_url}}" alt=""
+    /></a>
+  </div>
+  <div class="col-8">
+    {% for news_content in latest_news %}
+    <a href="">
+      <div class="news-content-item">
+        <img src="{{news_content.image_url}}" alt="" />
+        <div class="news-content-item-info">
+          <p class="news-content-item-info-title">{{news_content.title}}</p>
+          <p class="news-content-item-info-date">{{news_content.date}}</p>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+
+  {% include 'main/includes/showMoreButton.html'%} 
+</div>

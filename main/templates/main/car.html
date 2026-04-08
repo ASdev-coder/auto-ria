@@ -1,0 +1,180 @@
+{% extends 'main/base.html' %} {% block content %}
+
+<section>
+  <div class="container">
+    <div class="layout-grid">
+      <div class="left-column">
+        <div class="gallery-container">
+          <div class="swiper mainSwiper">
+            <div class="swiper-wrapper">
+              {% for photo in car.photos.all %}
+              <div class="swiper-slide">
+                <img
+                  src="{{ photo.image.url }}"
+                  alt="Фото {{ car.model.name }}"
+                />
+              </div>
+              {% endfor %}
+            </div>
+            <div class="swiper-button-next"></div>
+            <div class="swiper-button-prev"></div>
+          </div>
+
+          <div class="swiper thumbSwiper">
+            <div class="swiper-wrapper">
+              {% for photo in car.photos.all %}
+              <div class="swiper-slide">
+                <img
+                  src="{{ photo.image.url }}"
+                  alt="Мініатюра {{ car.model.name }}"
+                />
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        <div class="basic-info">
+          {% if car.vin_code or car.license_plate %}
+          <div class="basic-info-vin-plate">
+            {% if car.vin_checked %}
+            <div class="vin-checked-badge">
+              <i class="fa-solid fa-check-circle"></i> Перевірений VIN
+            </div>
+            {% endif %} {% if car.license_plate %}
+            <span class="license-plate">{{ car.license_plate }}</span>
+            {% endif %} {% if car.vin_code %}
+            <span class="vin-code">{{ car.vin_code }}</span>
+            {% endif %}
+          </div>
+          {% endif %}
+
+          <h3 class="basic-info-heading">Основні характеристики</h3>
+          <ul class="basic-info-list">
+            <li>
+              <i class="fa-solid fa-gauge-high"></i>
+              <span class="label">Пробіг</span>
+              <span class="value">{{ car.mileage_thousands }} тис. км</span>
+            </li>
+            <li>
+              <i class="fa-solid fa-gas-pump"></i>
+              <span class="label">Двигун</span>
+              <span class="value"
+                >{{ car.engine }}, {{ car.get_fuel_display }}</span
+              >
+            </li>
+            {% if car.power_reserve > 0 %}
+            <li>
+              <i class="fa-solid fa-plug"></i>
+              <span class="label">Запас ходу</span>
+              <span class="value">{{ car.power_reserve }} км</span>
+            </li>
+            {% endif %}
+            <li>
+              <i class="fa-solid fa-gears"></i>
+              <span class="label">Коробка</span>
+              <span class="value">{{ car.get_transmission_display }}</span>
+            </li>
+            <li>
+              <i class="fa-solid fa-car-side"></i>
+              <span class="label">Привід</span>
+              <span class="value">{{ car.get_drive_display }}</span>
+            </li>
+            <li>
+              <i class="fa-solid fa-car"></i>
+              <span class="label">Кузов</span>
+              <span class="value">{{ car.get_body_type_display }}</span>
+            </li>
+            <li>
+              <i class="fa-solid fa-door-closed"></i>
+              <span class="label">Двері / Місця</span>
+              <span class="value">{{ car.doors }} / {{ car.seats }}</span>
+            </li>
+            <li>
+              <i class="fa-solid fa-palette"></i>
+              <span class="label">Колір</span>
+              <span class="value">{{ car.color }}</span>
+            </li>
+          </ul>
+
+          <h3 class="basic-info-heading">Стан автомобіля</h3>
+          <div class="basic-info-condition">
+            <p>
+              <i
+                class="fa-solid {% if car.customs_cleared %}fa-check text-green{% else %}fa-xmark text-red{% endif %}"
+              ></i>
+              Розмитнено: {% if car.customs_cleared %}Так{% else %}Ні{% endif %}
+            </p>
+            <p>
+              <i
+                class="fa-solid {% if car.accident_free %}fa-check text-green{% else %}fa-xmark text-red{% endif %}"
+              ></i>
+              В ДТП: {% if car.accident_free %}Не був{% else %}Був{% endif %}
+            </p>
+            <p>
+              <i class="fa-solid fa-book"></i>
+              Сервісна книжка: {% if car.service_book %}Так{% else %}Ні{% endif%}
+            </p>
+            <p>
+              <i class="fa-solid fa-user"></i>
+              Власників: {{ car.owners_count }}
+            </p>
+            <p>
+              <i class="fa-solid fa-star"></i>
+              Стан: {{ car.get_condition_display }}
+            </p>
+          </div>
+
+          {% if car.description %}
+          <h3 class="basic-info-heading">Опис від продавця</h3>
+          <div class="basic-info-description">
+            {{ car.description|linebreaks }}
+          </div>
+          {% endif %} {% if car.options.all %}
+          <h3 class="basic-info-heading">Комплектація</h3>
+          <div class="basic-info-options">
+            {% for option in car.options.all %}
+            <span class="option-tag">{{ option.name }}</span>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="right-column">
+        <div class="mini-info">
+          <div class="mini-info-title">
+            <div>
+              <h2>{{car.model.brand.name}} {{car.model.name}} {{car.year}}</h2>
+              <p>
+                {{car.generation}} • {{car.engine}} ({{car.horsepower}} к.c. )
+                {{car.engine_type}}
+              </p>
+            </div>
+            <button
+              class="like-button like-button-mini"
+              onclick="likeCar(event, {{car.id}})"
+            >
+              <i class="fa-regular fa-heart" id="like-car-{{car.id}}"></i>
+            </button>
+          </div>
+          <div class="mini-info-price">
+            <h3>{{car.price_usd}} $</h3>
+            <p>•</p>
+            <p>{{car.price_uah}} грн</p>
+          </div>
+          <div class="seller-info"></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <img
+        class="advertisement-img"
+        src="https://cdn.riastatic.com/docs/pictures/common/2/216/21660/21660.png"
+        alt=""
+      />
+    </div>
+  </div>
+</section>
+
+{% endblock %}

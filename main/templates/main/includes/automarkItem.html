@@ -1,0 +1,11 @@
+<div class="automarks-item">
+  {% if mark.logo_url != "https://placehold.co/600x400" %}
+  <img src="{{mark.logo_url}}" alt="" />
+  <p>{{mark.name}}</p>
+  {% else %}
+  <div class="automarks-item-icon">
+    <i class="fa-solid fa-chevron-right"></i>
+  </div>
+  <p>Дивитись усі</p>
+  {% endif %}
+</div>

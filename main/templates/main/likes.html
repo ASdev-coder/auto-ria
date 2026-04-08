@@ -1,0 +1,98 @@
+{% extends 'main/base.html' %} {% block content %}
+<section class="favorites-section">
+  <div class="container">
+    <div class="favorites-header">
+      <h2 id="favorites-title">Завантаження...</h2>
+      <button
+        id="clear-all-favorites"
+        class="clear-btn"
+        style="display: none"
+        onclick="
+          showConfirm(
+            'Видалити всі обрані?',
+            'Ви дійсно бажаєте видалити всі обрані автомобілі?',
+            clearAllFavorites,
+            'Видалити',
+          )
+        "
+      >
+        Видалити всі обрані
+      </button>
+    </div>
+
+    <div class="advertisement-car-list" id="favorites-container">
+      <p>Будь ласка, зачекайте...</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  function clearAllFavorites() {
+    Object.keys(localStorage).forEach((key) => {
+      if (key.startsWith("car-")) {
+        localStorage.removeItem(key);
+      }
+    });
+    sessionStorage.setItem("showClearToast", "true");
+
+    location.reload();
+  }
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    if (sessionStorage.getItem("showClearToast") === "true") {
+      showToast("Ви видалили всі автомобілі з обраних");
+
+      sessionStorage.removeItem("showClearToast");
+    }
+
+    const container = document.getElementById("favorites-container");
+    const titleElement = document.getElementById("favorites-title");
+    const clearBtn = document.getElementById("clear-all-favorites");
+
+    const likedIds = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key.startsWith("car-") && localStorage.getItem(key) === "liked") {
+        likedIds.push(key.replace("car-", ""));
+      }
+    }
+
+    if (likedIds.length > 0) {
+      titleElement.innerText = `Обрані авто · ${likedIds.length}`;
+      clearBtn.style.display = "block";
+    } else {
+      titleElement.innerText = "У вас немає обраних авто";
+      clearBtn.style.display = "none";
+      container.innerHTML = "";
+      return;
+    }
+
+    const params = new URLSearchParams();
+    likedIds.forEach((id) => params.append("ids[]", id));
+
+    try {
+      const response = await fetch(`/api/get-liked-cars/?${params.toString()}`);
+      const data = await response.json();
+      container.innerHTML = data.html;
+
+      initLikes();
+    } catch (e) {
+      container.innerHTML = "<h3>Помилка завантаження</h3>";
+    }
+  });
+
+  function initLikes() {
+    const likeIcons = document.querySelectorAll('[id^="like-car-"]');
+
+    likeIcons.forEach((icon) => {
+      const carId = icon.id.replace("like-car-", "");
+
+      if (localStorage.getItem(`car-${carId}`) === "liked") {
+        icon.classList.remove("fa-regular");
+        icon.classList.add("fa-solid", "liked");
+      }
+    });
+  }
+</script>
+
+{% endblock %}
