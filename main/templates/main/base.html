@@ -35,6 +35,48 @@
   <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const loadMoreBtn = document.getElementById("load-more-btn");
+      const carContainer = document.getElementById("car-list-container");
+      const showMoreWrapper = document.getElementById("show-more-wrapper");
+
+      if (loadMoreBtn) {
+        loadMoreBtn.addEventListener("click", async function () {
+          let nextPage = this.getAttribute("data-page");
+
+          const originalText = this.innerText;
+          this.innerText = "Завантаження...";
+          this.disabled = true;
+
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set("page", nextPage);
+            url.searchParams.set("ajax", "1");
+
+            const response = await fetch(url.toString());
+            console.log(response);
+            const data = await response.json();
+
+            carContainer.insertAdjacentHTML("beforeend", data.html);
+
+            if (data.has_next) {
+              this.setAttribute("data-page", parseInt(nextPage) + 1);
+              this.innerText = originalText;
+              this.disabled = false;
+            } else {
+              if (showMoreWrapper) showMoreWrapper.style.display = "none";
+            }
+
+            if (typeof syncLikes === "function") syncLikes();
+          } catch (error) {
+            console.error("Помилка завантаження автомобілів:", error);
+            this.innerText = originalText;
+            this.disabled = false;
+          }
+        });
+      }
+    });
+
     function toggleText() {
       const textBlock = document.getElementById("extra-text");
       if (
@@ -181,37 +223,7 @@
 
     window.addEventListener("pageshow", syncLikes);
 
-    if (
-      document.querySelector(".thumbSwiper") &&
-      document.querySelector(".mainSwiper")
-    ) {
-      const swiperThumbs = new Swiper(".thumbSwiper", {
-        spaceBetween: 10,
-        slidesPerView: 5,
-        freeMode: true,
-        watchSlidesProgress: true,
-        breakpoints: {
-          320: { slidesPerView: 4 },
-          768: { slidesPerView: 5 },
-        },
-      });
-
-      const swiperMain = new Swiper(".mainSwiper", {
-        spaceBetween: 10,
-        navigation: {
-          nextEl: ".swiper-button-next",
-          prevEl: ".swiper-button-prev",
-        },
-        thumbs: {
-          swiper: swiperThumbs,
-        },
-        keyboard: {
-          enabled: true,
-        },
-      });
-    }
-
-    const swiper = new Swiper(".swiper", {
+    const swiper = new Swiper(".swiper:not(.mainSwiper):not(.thumbSwiper)", {
       direction: "horizontal",
       loop: true,
 
@@ -233,6 +245,31 @@
           slidesPerView: 3,
           spaceBetween: 20,
         },
+      },
+    });
+
+    const swiperThumbs = new Swiper(".thumbSwiper", {
+      spaceBetween: 10,
+      slidesPerView: 5,
+      freeMode: true,
+      watchSlidesProgress: true,
+      breakpoints: {
+        320: { slidesPerView: 4 },
+        768: { slidesPerView: 5 },
+      },
+    });
+
+    const swiperMain = new Swiper(".mainSwiper", {
+      spaceBetween: 10,
+      navigation: {
+        nextEl: ".swiper-button-next",
+        prevEl: ".swiper-button-prev",
+      },
+      thumbs: {
+        swiper: swiperThumbs,
+      },
+      keyboard: {
+        enabled: true,
       },
     });
 
@@ -271,5 +308,6 @@
         title: message,
       });
     }
+
   </script>
 </html>

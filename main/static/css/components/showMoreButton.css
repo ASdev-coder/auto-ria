@@ -1,32 +1,21 @@
 .show-more {
-  grid-column: 2 / 3;
+  width: 30%;
+  margin: auto;
 }
 
 .show-more button {
   width: 100%;
-
   padding: 15px 100px;
-
   border: 2px solid black;
-
   background-color: #fff;
-
   border-radius: 30px;
-
   font-size: 15px;
-
   font-weight: 700;
-
   display: flex;
-
   align-items: center;
-
   justify-content: center;
-
   gap: 8px;
-
   transition: all 0.2s ease-in-out;
-
   cursor: pointer;
 }
 

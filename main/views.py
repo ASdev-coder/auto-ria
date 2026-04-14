@@ -1,19 +1,30 @@
 from django.http import JsonResponse
+from django.core.paginator import Paginator
 from django.shortcuts import render, get_object_or_404
 from django.template.loader import render_to_string
 from .models import Car, Brand, NewsTab, FeaturedArticle, LatestNews, FooterServiceLink, SocialNetwork
 
-
 def home(request):
-    cars = Car.objects.select_related(
-        'model',
-        'model__brand',
-        'location',
-        'seller'
+    cars_queryset = Car.objects.select_related(
+        'model', 'model__brand', 'location', 'seller'
     ).prefetch_related(
-        'photos',
-        'options'
-    ).all()
+        'photos', 'options'
+    ).order_by('-id')
+
+    paginator = Paginator(cars_queryset, 9)
+    page_number = request.GET.get('page', 1)
+    cars_page = paginator.get_page(page_number)
+
+    if request.GET.get('ajax') == '1':
+        html = render_to_string(
+            'main/includes/car_items_ajax.html',
+            {'cars': cars_page},
+            request=request
+        )
+        return JsonResponse({
+            'html': html,
+            'has_next': cars_page.has_next()
+        })
 
     brands = Brand.objects.all()
     tabs = NewsTab.objects.all()
@@ -23,7 +34,7 @@ def home(request):
     socialNetworks = SocialNetwork.objects.all()
 
     return render(request, 'main/home.html', {
-        'cars': cars,
+        'cars': cars_page,
         'marks': brands,
         'news': tabs,
         'article': article,

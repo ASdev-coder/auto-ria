@@ -15,12 +15,18 @@
       </div>
     </div>
 
-    <div class="advertisement-car-list">
-      {% for car in cars %} 
-        {% include 'main/includes/carItem.html'%} 
-      {%endfor %} 
-      {% include 'main/includes/showMoreButton.html'%}
+    <div class="advertisement-car-list" id="car-list-container">
+      {% for car in cars %} {% include 'main/includes/carItem.html' %}
+      {%endfor%} 
     </div>
+
+    {% if cars.has_next %}
+      <div class="show-more" id="show-more-wrapper">
+        <button id="load-more-btn" data-page="{{ cars.next_page_number }}">
+          Показати більше
+        </button>
+      </div>
+      {% endif %}
   </div>
 </section>
 
@@ -31,9 +37,7 @@
     </div>
 
     <div class="automarks-list">
-      {% for mark in marks %}
-        {% include 'main/includes/automarkItem.html'%} 
-      {% endfor %}
+      {% for mark in marks %} {% include 'main/includes/automarkItem.html'%} {%endfor %}
     </div>
   </div>
 </section>
@@ -44,14 +48,12 @@
       <h2>Новини про авто</h2>
     </div>
 
-    {% include 'main/includes/autoNews.html'%} 
+    {% include 'main/includes/autoNews.html'%}
   </div>
 </section>
 
 <section>
-  <div class="container">
-    {% include 'main/includes/shapes.html'%} 
-  </div>
+  <div class="container">{% include 'main/includes/shapes.html'%}</div>
 </section>
 
 {% endblock %}

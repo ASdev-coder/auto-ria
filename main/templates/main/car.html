@@ -5,7 +5,7 @@
     <div class="layout-grid">
       <div class="left-column">
         <div class="gallery-container">
-          <div class="mainSwiper">
+          <div class="swiper mainSwiper">
             <div class="swiper-wrapper">
               {% for photo in car.photos.all %}
               <div class="swiper-slide">
@@ -112,7 +112,7 @@
             </p>
             <p>
               <i class="fa-solid fa-book"></i>
-              Сервісна книжка: {% if car.service_book %}Так{% else %}Ні{% endif%}
+              Сервісна книжка: {% if car.service_book %}Так{% else %}Ні{%endif%}
             </p>
             <p>
               <i class="fa-solid fa-user"></i>
