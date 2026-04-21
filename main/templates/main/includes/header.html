@@ -11,16 +11,10 @@
     <nav class="main-nav">
       <ul class="main-menu">
         <li class="main-menu-item">
-          <a href="#" class="nav-link">Вживані авто</a>
+          <a href="{% url 'used_cars' %}" class="nav-link">Вживані авто</a>
         </li>
         <li class="main-menu-item">
-          <a href="#" class="nav-link">Нові авто</a>
-        </li>
-        <li class="main-menu-item">
-          <a href="#" class="nav-link">Все для авто</a>
-        </li>
-        <li class="main-menu-item">
-          <a href="#" class="nav-link">GARAGE AUTO.RIA</a>
+          <a href="{% url 'new_cars' %}" class="nav-link">Нові авто</a>
         </li>
         <li class="main-menu-item">
           <a href="#" class="nav-link">Підтримка 24/7</a>
@@ -35,7 +29,7 @@
       <a href="{% url 'likes' %}" class="icon-link" title="Обране">
         <i class="fa-regular fa-heart"></i>
       </a>
-      <a href="#" class="icon-link" title="Увійти">
+      <a href="{% url 'login' %}" class="icon-link" title="Увійти">
         <i class="fa-regular fa-circle-user"></i>
       </a>
 

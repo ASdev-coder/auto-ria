@@ -1,0 +1,176 @@
+{% extends 'main/base.html' %} {% block content %}
+
+<section class="hero-bg">
+  <div class="container">
+    <div class="filter-container">
+      <div class="filter-title">
+        <h2>Нові авто в Україні</h2>
+      </div>
+
+      <form class="filter-form" method="GET" id="catalog-search-form">
+        <input type="hidden" name="condition" id="condition-input" value="used">
+
+        <div class="filter-grid">
+
+          <div class="select-wrapper custom-dropdown">
+            <span class="floating-label">Тип транспорту</span>
+            <input type="hidden" name="transport_type" value="{{ request.GET.transport_type }}">
+            <div class="dropdown-header">
+              <span class="dropdown-current">{% if request.GET.transport_type %}Обрано{% else %}Будь-який{% endif %}</span>
+            </div>
+            <ul class="dropdown-list">
+              {% for key, value in body_types %}
+              <li data-value="{{ key }}" data-text="{{ value }}">
+                <label class="custom-radio-wrapper">
+                  <input type="radio" name="ui_transport" class="real-radio" {% if request.GET.transport_type == key %}checked{% endif %} />
+                  <span class="custom-radio"></span>
+                  <span class="radio-text">{{ value }}</span>
+                </label>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <div class="select-wrapper custom-dropdown">
+            <input type="hidden" name="brand" value="{{ request.GET.brand }}">
+            <div class="dropdown-header">
+              <span class="dropdown-current placeholder">Марка авто</span>
+            </div>
+            <ul class="dropdown-list">
+              {% for brand in brands %}
+              <li data-value="{{ brand.id }}" data-text="{{ brand.name }}">
+                <label class="custom-radio-wrapper">
+                  <input type="radio" name="ui_brand" class="real-radio" {% if request.GET.brand == brand.id|stringformat:"s" %}checked{% endif %} />
+                  <span class="custom-radio"></span>
+                  <span class="radio-text">{{ brand.name }}</span>
+                </label>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <div class="select-wrapper custom-dropdown range-dropdown" data-placeholder="Рік випуску">
+            <input type="hidden" name="year_from" class="hidden-from" value="{{ request.GET.year_from }}">
+            <input type="hidden" name="year_to" class="hidden-to" value="{{ request.GET.year_to }}">
+            <div class="dropdown-header">
+              <span class="dropdown-current placeholder">Рік випуску</span>
+            </div>
+            <div class="dropdown-list range-body">
+              <div class="range-inputs-wrapper">
+                <input type="number" class="range-input-from" placeholder="Від" value="{{ request.GET.year_from }}" min="1950" max="2025">
+                <span class="range-separator">-</span>
+                <input type="number" class="range-input-to" placeholder="До" value="{{ request.GET.year_to }}" min="1950" max="2025">
+              </div>
+              <button type="button" class="btn-apply-range">Застосувати</button>
+            </div>
+          </div>
+
+          <div class="select-wrapper custom-dropdown range-dropdown" data-placeholder="Вартість, $">
+            <input type="hidden" name="price_from" class="hidden-from" value="{{ request.GET.price_from }}">
+            <input type="hidden" name="price_to" class="hidden-to" value="{{ request.GET.price_to }}">
+            <div class="dropdown-header">
+              <span class="dropdown-current placeholder">Вартість, $</span>
+            </div>
+            <div class="dropdown-list range-body">
+              <div class="range-inputs-wrapper">
+                <input type="number" class="range-input-from" placeholder="Від" value="{{ request.GET.price_from }}" min="0">
+                <span class="range-separator">-</span>
+                <input type="number" class="range-input-to" placeholder="До" value="{{ request.GET.price_to }}" min="0">
+              </div>
+              <button type="button" class="btn-apply-range">Застосувати</button>
+            </div>
+          </div>
+
+          <div class="select-wrapper custom-dropdown">
+            <input type="hidden" name="region" value="{{ request.GET.region }}">
+            <div class="dropdown-header">
+              <span class="dropdown-current placeholder">Регіон</span>
+            </div>
+            <ul class="dropdown-list">
+              {% for region in regions %}
+              <li data-value="{{ region }}" data-text="{{ region }}">
+                <label class="custom-radio-wrapper">
+                  <input type="radio" name="ui_region" class="real-radio" {% if request.GET.region == region %}checked{% endif %} />
+                  <span class="custom-radio"></span>
+                  <span class="radio-text">{{ region }}</span>
+                </label>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <div class="select-wrapper custom-dropdown">
+            <input type="hidden" name="fuel" value="{{ request.GET.fuel }}">
+            <div class="dropdown-header">
+              <span class="dropdown-current placeholder">Пальне</span>
+            </div>
+            <ul class="dropdown-list">
+              {% for key, value in fuels %}
+              <li data-value="{{ key }}" data-text="{{ value }}">
+                <label class="custom-radio-wrapper">
+                  <input type="radio" name="ui_fuel" class="real-radio" {% if request.GET.fuel == key %}checked{% endif %} />
+                  <span class="custom-radio"></span>
+                  <span class="radio-text">{{ value }}</span>
+                </label>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <div class="select-wrapper custom-dropdown">
+            <input type="hidden" name="transmission" value="{{ request.GET.transmission }}">
+            <div class="dropdown-header">
+              <span class="dropdown-current placeholder">Коробка передач</span>
+            </div>
+            <ul class="dropdown-list">
+              {% for key, value in transmissions %}
+              <li data-value="{{ key }}" data-text="{{ value }}">
+                <label class="custom-radio-wrapper">
+                  <input type="radio" name="ui_transmission" class="real-radio" {% if request.GET.transmission == key %}checked{% endif %} />
+                  <span class="custom-radio"></span>
+                  <span class="radio-text">{{ value }}</span>
+                </label>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+
+        <div class="filter-actions">
+          <button type="submit" class="btn-search">Показати авто</button>
+          <a href="{% url 'new_cars' %}" class="btn-advanced" style="text-decoration: none; display: inline-flex; align-items: center;">Скинути</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="catalog-section">
+  <div class="container">
+
+    <div class="catalog-header">
+      <h1>Знайдено {{ cars|length }} авто</h1>
+      </div>
+
+    <div class="catalog-grid" id="car-list-container">
+      {% for car in cars %}
+        {% include 'main/includes/carItem.html' %}
+      {% empty %}
+        <div class="empty-catalog">
+          <i class="fa-solid fa-car-side"></i>
+          <h3>За вашим запитом авто не знайдено</h3>
+          <p>Спробуйте змінити параметри фільтру</p>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if cars.has_next %}
+      <div class="show-more-wrapper" id="show-more-wrapper">
+        <button id="load-more-btn" data-page="{{ cars.next_page_number }}">Показати ще</button>
+      </div>
+    {% endif %}
+
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,212 @@
+{% extends 'main/base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="search-page-section">
+  <div class="container">
+    
+    <div class="search-header">
+      <h1>Знайдено {{ cars|length }} авто</h1>
+      
+      <div class="sort-wrapper">
+        <select class="sort-select">
+          <option value="newest">Найновіші</option>
+          <option value="cheap">Від дешевих до дорогих</option>
+          <option value="expensive">Від дорогих до дешевих</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="search-layout">
+      
+      <aside class="search-sidebar">
+        <div class="sidebar-filter-container">
+          <h3>Фільтр</h3>
+          
+          <form class="sidebar-filter-form" method="GET" id="sidebar-search-form">
+            <input type="hidden" name="condition" id="condition-input" value="{{ request.GET.condition|default:'all' }}">
+
+            <div class="sidebar-filter-grid">
+              
+              <div class="select-wrapper custom-dropdown">
+                <span class="floating-label">Тип транспорту</span>
+                <input type="hidden" name="transport_type" value="{{ request.GET.transport_type }}">
+                <div class="dropdown-header">
+                  <span class="dropdown-current">{% if request.GET.transport_type %}Обрано{% else %}Будь-який{% endif %}</span>
+                </div>
+                <ul class="dropdown-list">
+                  {% for key, value in body_types %}
+                  <li data-value="{{ key }}" data-text="{{ value }}">
+                    <label class="custom-radio-wrapper">
+                      <input type="radio" name="ui_transport" class="real-radio" {% if request.GET.transport_type == key %}checked{% endif %} />
+                      <span class="custom-radio"></span>
+                      <span class="radio-text">{{ value }}</span>
+                    </label>
+                  </li>
+                  {% endfor %}
+                </ul>
+              </div>
+
+              <div class="select-wrapper custom-dropdown">
+                <input type="hidden" name="brand" value="{{ request.GET.brand }}">
+                <div class="dropdown-header">
+                  <span class="dropdown-current placeholder">Марка авто</span>
+                </div>
+                <ul class="dropdown-list">
+                  {% for brand in brands %}
+                  <li data-value="{{ brand.id }}" data-text="{{ brand.name }}">
+                    <label class="custom-radio-wrapper">
+                      <input type="radio" name="ui_brand" class="real-radio" {% if request.GET.brand == brand.id|stringformat:"s" %}checked{% endif %} />
+                      <span class="custom-radio"></span>
+                      <span class="radio-text">{{ brand.name }}</span>
+                    </label>
+                  </li>
+                  {% endfor %}
+                </ul>
+              </div>
+
+              <div class="select-wrapper custom-dropdown range-dropdown" data-placeholder="Рік випуску">
+                <input type="hidden" name="year_from" class="hidden-from" value="{{ request.GET.year_from }}">
+                <input type="hidden" name="year_to" class="hidden-to" value="{{ request.GET.year_to }}">
+                <div class="dropdown-header">
+                  <span class="dropdown-current placeholder">Рік випуску</span>
+                </div>
+                <div class="dropdown-list range-body">
+                  <div class="range-inputs-wrapper">
+                    <input type="number" class="range-input-from" placeholder="Від" value="{{ request.GET.year_from }}" min="1950" max="2025">
+                    <span class="range-separator">-</span>
+                    <input type="number" class="range-input-to" placeholder="До" value="{{ request.GET.year_to }}" min="1950" max="2025">
+                  </div>
+                  <button type="button" class="btn-apply-range">Застосувати</button>
+                </div>
+              </div>
+
+              <div class="select-wrapper custom-dropdown range-dropdown" data-placeholder="Вартість, $">
+                <input type="hidden" name="price_from" class="hidden-from" value="{{ request.GET.price_from }}">
+                <input type="hidden" name="price_to" class="hidden-to" value="{{ request.GET.price_to }}">
+                <div class="dropdown-header">
+                  <span class="dropdown-current placeholder">Вартість, $</span>
+                </div>
+                <div class="dropdown-list range-body">
+                  <div class="range-inputs-wrapper">
+                    <input type="number" class="range-input-from" placeholder="Від" value="{{ request.GET.price_from }}" min="0">
+                    <span class="range-separator">-</span>
+                    <input type="number" class="range-input-to" placeholder="До" value="{{ request.GET.price_to }}" min="0">
+                  </div>
+                  <button type="button" class="btn-apply-range">Застосувати</button>
+                </div>
+              </div>
+
+              <div class="select-wrapper custom-dropdown">
+                <input type="hidden" name="region" value="{{ request.GET.region }}">
+                <div class="dropdown-header">
+                  <span class="dropdown-current placeholder">Регіон</span>
+                </div>
+                <ul class="dropdown-list">
+                  {% for region in regions %}
+                  <li data-value="{{ region }}" data-text="{{ region }}">
+                    <label class="custom-radio-wrapper">
+                      <input type="radio" name="ui_region" class="real-radio" {% if request.GET.region == region %}checked{% endif %} />
+                      <span class="custom-radio"></span>
+                      <span class="radio-text">{{ region }}</span>
+                    </label>
+                  </li>
+                  {% endfor %}
+                </ul>
+              </div>
+
+              <div class="sidebar-actions">
+                <button type="submit" class="btn-search sidebar-btn">Показати авто</button>
+                <a href="{% url 'search' %}" class="btn-advanced sidebar-btn-outline">Скинути фільтри</a>
+              </div>
+              
+            </div>
+          </form>
+        </div>
+      </aside>
+
+      <main class="search-results-list">
+        {% for car in cars %}
+        <div
+            class="advertisement-car-item js-car-card search-car-item"
+            id="car-card-{{car.id}}"
+            data-url="{% url 'car' car.id %}"
+        >
+        <div class="advertisement-car-item-img-section search-car-item-img">
+            <img src="{{car.main_photo_url}}" alt="" />
+
+            <button class="hide-button" onclick="hideCar(event, {{car.id}})">
+            <i class="fa-solid fa-xmark" style="color: white"></i>
+            </button>
+            <button class="like-button" onclick="likeCar(event, {{car.id}})">
+            <i class="fa-regular fa-heart" id="like-car-{{car.id}}"></i>
+            </button>
+            
+            <div class="car-status">
+            {% if car.vin_checked %}
+            <i class="fa-solid fa-car-on" style="color: white"></i>
+            Перевірений VIN {% else %} В наявності {% endif %}
+            </div>
+        </div>
+        
+        <div class="advertisement-car-item-info search-car-item-info">
+            <div class="car-title">
+            <h3>
+                <a style="color: inherit; text-decoration: none;" href="{% url 'car' car.id %}">{{car.model.brand.name}} {{car.model.name}} {{car.year}}</a>
+            </h3>
+            </div>
+            
+            <div class="car-price">
+            <h3>{{car.price_usd}} $</h3>
+            <p>• {{car.price_uah}} грн</p>
+            </div>
+            
+            <div class="car-basic-info">
+            <div class="car-basic-info-left">
+                <div class="info-item">
+                <i class="fa-solid fa-gauge-high"></i>
+                <p>{{ car.mileage }} тис. км</p>
+                </div>
+                <div class="info-item">
+                <i class="fa-solid fa-battery-three-quarters" style="color: #07b75f"></i>
+                <p>{{car.engine}}</p>
+                </div>
+            </div>
+            <div class="car-basic-info-right">
+                <div class="info-item">
+                <i class="fa-solid fa-route"></i>
+                <p>
+                    {% if car.power_reserve > 0 %} {{ car.power_reserve}} тис. км
+                    {%else%} Не вказано {% endif %}
+                </p>
+                </div>
+                <div class="info-item">
+                <i class="fa-solid fa-location-dot"> </i>
+                <p>{{car.location}}</p>
+                </div>
+            </div>
+            </div>
+            <div class="publish-time">
+            <p>{{car.posted_time}}</p>
+            </div>
+        </div>
+        </div>
+        {% empty %}
+          <div class="empty-catalog">
+            <i class="fa-solid fa-car-side"></i>
+            <h3>За вашим запитом авто не знайдено</h3>
+            <p>Спробуйте змінити параметри фільтру</p>
+          </div>
+        {% endfor %}
+
+        {% if cars.has_next %}
+          <div class="show-more-wrapper" id="show-more-wrapper">
+            <button id="load-more-btn" data-page="{{ cars.next_page_number }}">Показати ще</button>
+          </div>
+        {% endif %}
+      </main>
+
+    </div>
+  </div>
+</section>
+{% endblock %}

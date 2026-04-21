@@ -10,6 +10,9 @@
     <link rel="stylesheet" href="{% static 'css/components/filters.css' %}" />
     <link rel="stylesheet" href="{% static 'css/components/likesPage.css' %}" />
     <link rel="stylesheet" href="{% static 'css/components/car.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/components/catalog.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/components/search.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/components/login.css' %}">
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
@@ -19,10 +22,6 @@
       href="{% static 'css/components/showMoreButton.css' %}"
     />
     <link rel="stylesheet" href="{% static 'css/components/about.css' %}" />
-    <script
-      src="https://kit.fontawesome.com/bb08e22168.js"
-      crossorigin="anonymous"
-    ></script>
   </head>
   <body>
     {% include 'main/includes/header.html' %}
@@ -32,72 +31,21 @@
     {% include 'main/includes/footer.html' %}
   </body>
 
+  <script
+    src="https://kit.fontawesome.com/bb08e22168.js"
+    crossorigin="anonymous"
+  ></script>
   <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
   <script>
-    document.addEventListener("DOMContentLoaded", function () {
-      const loadMoreBtn = document.getElementById("load-more-btn");
-      const carContainer = document.getElementById("car-list-container");
-      const showMoreWrapper = document.getElementById("show-more-wrapper");
-
-      if (loadMoreBtn) {
-        loadMoreBtn.addEventListener("click", async function () {
-          let nextPage = this.getAttribute("data-page");
-
-          const originalText = this.innerText;
-          this.innerText = "Завантаження...";
-          this.disabled = true;
-
-          try {
-            const url = new URL(window.location.href);
-            url.searchParams.set("page", nextPage);
-            url.searchParams.set("ajax", "1");
-
-            const response = await fetch(url.toString());
-            console.log(response);
-            const data = await response.json();
-
-            carContainer.insertAdjacentHTML("beforeend", data.html);
-
-            if (data.has_next) {
-              this.setAttribute("data-page", parseInt(nextPage) + 1);
-              this.innerText = originalText;
-              this.disabled = false;
-            } else {
-              if (showMoreWrapper) showMoreWrapper.style.display = "none";
-            }
-
-            if (typeof syncLikes === "function") syncLikes();
-          } catch (error) {
-            console.error("Помилка завантаження автомобілів:", error);
-            this.innerText = originalText;
-            this.disabled = false;
-          }
-        });
-      }
-    });
-
     function toggleText() {
       const textBlock = document.getElementById("extra-text");
-      if (
-        textBlock.style.display === "none" ||
-        textBlock.style.display === ""
-      ) {
-        textBlock.style.display = "flex";
-      } else {
-        textBlock.style.display = "none";
-      }
+      textBlock.style.display =
+        textBlock.style.display === "none" || textBlock.style.display === ""
+          ? "flex"
+          : "none";
     }
-
-    document.addEventListener("click", function (event) {
-      let card = event.target.closest(".js-car-card");
-      let isLink = event.target.closest("a");
-      let isButton = event.target.closest("button");
-
-      if (card && !isLink && !isButton) {
-        window.location.href = card.getAttribute("data-url");
-      }
-    });
 
     const getLikedIds = () =>
       Object.keys(localStorage)
@@ -116,11 +64,9 @@
         titleElement.innerText =
           count > 0 ? `Обрані авто · ${count}` : "У вас немає обраних авто";
       }
-
       if (clearBtn) {
         clearBtn.style.display = count > 0 ? "block" : "none";
       }
-
       if (count === 0 && container) {
         container.style.display = "block";
         container.innerHTML =
@@ -168,14 +114,12 @@
     function hideCar(event, carId) {
       event.preventDefault();
       event.stopPropagation();
-
       const carCard = document.getElementById(`car-card-${carId}`);
 
       if (carCard) {
         const placeholder = document.createElement("div");
         placeholder.className = "car-hidden-placeholder";
         placeholder.id = `placeholder-${carId}`;
-
         placeholder.innerHTML = `
             <div class="hidden-content">
                 <i class="fa-solid fa-circle-check"></i>
@@ -186,7 +130,6 @@
                 </div>
             </div>
         `;
-
         carCard.style.display = "none";
         carCard.parentNode.insertBefore(placeholder, carCard.nextSibling);
       }
@@ -195,7 +138,6 @@
     function restoreCar(event, carId) {
       event.preventDefault();
       event.stopPropagation();
-
       const carCard = document.getElementById(`car-card-${carId}`);
       const placeholder = document.getElementById(`placeholder-${carId}`);
 
@@ -207,10 +149,8 @@
 
     function syncLikes() {
       const allLikeIcons = document.querySelectorAll(".like-button i");
-
       allLikeIcons.forEach((icon) => {
         const carId = icon.id.replace("like-car-", "");
-
         if (localStorage.getItem(`car-${carId}`) === "liked") {
           icon.classList.replace("fa-regular", "fa-solid");
           icon.classList.add("liked");
@@ -221,30 +161,14 @@
       });
     }
 
-    window.addEventListener("pageshow", syncLikes);
-
     const swiper = new Swiper(".swiper:not(.mainSwiper):not(.thumbSwiper)", {
       direction: "horizontal",
       loop: true,
-
-      navigation: {
-        nextEl: ".next",
-        prevEl: ".prev",
-      },
-
+      navigation: { nextEl: ".next", prevEl: ".prev" },
       breakpoints: {
-        320: {
-          slidesPerView: 1,
-          spaceBetween: 10,
-        },
-        768: {
-          slidesPerView: 2,
-          spaceBetween: 15,
-        },
-        1024: {
-          slidesPerView: 3,
-          spaceBetween: 20,
-        },
+        320: { slidesPerView: 1, spaceBetween: 10 },
+        768: { slidesPerView: 2, spaceBetween: 15 },
+        1024: { slidesPerView: 3, spaceBetween: 20 },
       },
     });
 
@@ -265,12 +189,8 @@
         nextEl: ".swiper-button-next",
         prevEl: ".swiper-button-prev",
       },
-      thumbs: {
-        swiper: swiperThumbs,
-      },
-      keyboard: {
-        enabled: true,
-      },
+      thumbs: { swiper: swiperThumbs },
+      keyboard: { enabled: true },
     });
 
     function showConfirm(title, text, onConfirm, confirmButtonText = "Так") {
@@ -284,9 +204,7 @@
         confirmButtonText: confirmButtonText,
         cancelButtonText: "Скасувати",
       }).then((result) => {
-        if (result.isConfirmed) {
-          onConfirm();
-        }
+        if (result.isConfirmed) onConfirm();
       });
     }
 
@@ -303,11 +221,178 @@
     });
 
     function showToast(message, icon = "success") {
-      Toast.fire({
-        icon: icon,
-        title: message,
-      });
+      Toast.fire({ icon: icon, title: message });
     }
 
+    window.addEventListener("pageshow", syncLikes);
+
+    document.addEventListener("DOMContentLoaded", function () {
+      const loadMoreBtn = document.getElementById("load-more-btn");
+      const carContainer = document.getElementById("car-list-container");
+      const showMoreWrapper = document.getElementById("show-more-wrapper");
+
+      if (loadMoreBtn) {
+        loadMoreBtn.addEventListener("click", async function () {
+          let nextPage = this.getAttribute("data-page");
+          const originalText = this.innerText;
+          this.innerText = "Завантаження...";
+          this.disabled = true;
+
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set("page", nextPage);
+            url.searchParams.set("ajax", "1");
+
+            const response = await fetch(url.toString());
+            const data = await response.json();
+
+            carContainer.insertAdjacentHTML("beforeend", data.html);
+
+            if (data.has_next) {
+              this.setAttribute("data-page", parseInt(nextPage) + 1);
+              this.innerText = originalText;
+              this.disabled = false;
+            } else {
+              if (showMoreWrapper) showMoreWrapper.style.display = "none";
+            }
+
+            if (typeof syncLikes === "function") syncLikes();
+          } catch (error) {
+            console.error("Помилка завантаження автомобілів:", error);
+            this.innerText = originalText;
+            this.disabled = false;
+          }
+        });
+      }
+
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const conditionInput = document.getElementById("condition-input");
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", function () {
+          tabBtns.forEach((b) => b.classList.remove("active"));
+          this.classList.add("active");
+          if (conditionInput)
+            conditionInput.value = this.getAttribute("data-condition");
+        });
+      });
+
+      const dropdowns = document.querySelectorAll(".custom-dropdown");
+
+      dropdowns.forEach((dropdown) => {
+        const header = dropdown.querySelector(".dropdown-header");
+        const currentText = dropdown.querySelector(".dropdown-current");
+        const listItems = dropdown.querySelectorAll(".dropdown-list li");
+        const hiddenInput = dropdown.querySelector('input[type="hidden"]');
+
+        const selectedRadio = dropdown.querySelector(".real-radio:checked");
+        if (selectedRadio) {
+          const parentLi = selectedRadio.closest("li");
+          if (parentLi) {
+            currentText.textContent =
+              parentLi.getAttribute("data-text") ||
+              parentLi.querySelector(".radio-text")?.textContent.trim() ||
+              parentLi.textContent.trim();
+            currentText.classList.remove("placeholder");
+          }
+        }
+
+        header.addEventListener("click", function (event) {
+          dropdowns.forEach((d) => {
+            if (d !== dropdown) d.classList.remove("open");
+          });
+          dropdown.classList.toggle("open");
+          event.stopPropagation();
+        });
+
+        listItems.forEach((item) => {
+          item.addEventListener("click", function (event) {
+            const radio = this.querySelector(".real-radio");
+            if (radio) radio.checked = true;
+
+            const textElement = this.querySelector(".radio-text");
+            const dataText = this.getAttribute("data-text");
+            const selectedText =
+              dataText ||
+              (textElement
+                ? textElement.textContent.trim()
+                : this.textContent.trim());
+
+            currentText.textContent = selectedText;
+            currentText.classList.remove("placeholder");
+            hiddenInput.value = this.getAttribute("data-value") || selectedText;
+
+            dropdown.classList.remove("open");
+            event.stopPropagation();
+          });
+        });
+      });
+    });
+
+    document.addEventListener("click", function (event) {
+      document.querySelectorAll(".custom-dropdown").forEach((dropdown) => {
+        dropdown.classList.remove("open");
+      });
+
+      let card = event.target.closest(".js-car-card");
+      let isLink = event.target.closest("a");
+      let isButton = event.target.closest("button");
+
+      if (card && !isLink && !isButton) {
+        window.location.href = card.getAttribute("data-url");
+      }
+    });
+
+    const rangeDropdowns = document.querySelectorAll(".range-dropdown");
+
+    rangeDropdowns.forEach((dropdown) => {
+      const applyBtn = dropdown.querySelector(".btn-apply-range");
+      const rangeBody = dropdown.querySelector(".range-body");
+      const headerText = dropdown.querySelector(".dropdown-current");
+
+      const inputFrom = dropdown.querySelector(".range-input-from");
+      const inputTo = dropdown.querySelector(".range-input-to");
+      const hiddenFrom = dropdown.querySelector(".hidden-from");
+      const hiddenTo = dropdown.querySelector(".hidden-to");
+
+      const defaultPlaceholder = dropdown.getAttribute("data-placeholder");
+
+      // Функція оновлення тексту в шапці
+      const updateHeaderText = () => {
+        const fromVal = hiddenFrom.value;
+        const toVal = hiddenTo.value;
+
+        if (fromVal && toVal) {
+          headerText.textContent = `${fromVal} - ${toVal}`;
+          headerText.classList.remove("placeholder");
+        } else if (fromVal) {
+          headerText.textContent = `Від ${fromVal}`;
+          headerText.classList.remove("placeholder");
+        } else if (toVal) {
+          headerText.textContent = `До ${toVal}`;
+          headerText.classList.remove("placeholder");
+        } else {
+          headerText.textContent = defaultPlaceholder;
+          headerText.classList.add("placeholder");
+        }
+      };
+
+
+      updateHeaderText();
+
+      rangeBody.addEventListener("click", function (event) {
+        event.stopPropagation();
+      });
+
+      applyBtn.addEventListener("click", function (event) {
+        hiddenFrom.value = inputFrom.value;
+        hiddenTo.value = inputTo.value;
+
+        updateHeaderText();
+
+        dropdown.classList.remove("open");
+        event.stopPropagation();
+      });
+    });
   </script>
 </html>

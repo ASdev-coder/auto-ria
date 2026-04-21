@@ -7,6 +7,7 @@ class Brand(models.Model):
 
     def __str__(self):
         return f"{self.name}"
+    
 class CarModel(models.Model):
     name = models.CharField(max_length=100)
     brand = models.ForeignKey(Brand, on_delete=models.CASCADE, related_name='models')
@@ -195,3 +196,35 @@ class SocialNetwork(models.Model):
 
     def __str__(self):
         return f"{self.name}"
+
+class Role(models.Model):
+    USER = 'user'
+    SELLER = 'seller'
+    DEALER = 'dealer'
+    MODERATOR = 'moderator'
+    ADMIN = 'admin'
+
+    ROLE_CHOICES = [
+        (USER, 'Користувач'),
+        (MODERATOR, 'Модератор'),
+        (ADMIN, 'Адміністратор'),
+    ]
+
+    name = models.CharField(max_length=20, choices=ROLE_CHOICES, unique=True)
+    description = models.CharField(max_length=255, blank=True, null=True, help_text="Опис прав цієї ролі")
+
+class User(models.Model):
+    id = models.AutoField(primary_key=True)
+    first_name = models.CharField(max_length=30)
+    last_name = models.CharField(max_length=30)
+    email = models.EmailField(unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    role = models.ForeignKey(Role, on_delete=models.CASCADE)
+    pass_hash = models.CharField(max_length=128)
+    refresh_token = models.CharField(max_length=255)
+
+    balance = models.IntegerField(default=0)
+    count_favorite_car = models.IntegerField(default=0)
+
+    def str(self):
+        return f"{self.first_name} {self.last_name}"
